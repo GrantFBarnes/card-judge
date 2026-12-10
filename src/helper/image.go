@@ -9,6 +9,7 @@ import (
 	"image/jpeg"
 	"image/png"
 	"io"
+	"math"
 	"mime/multipart"
 
 	"golang.org/x/image/draw"
@@ -37,21 +38,22 @@ func GetImageFileBytes(file multipart.File) ([]byte, error) {
 		if err != nil {
 			return nil, errors.New("Failed to decode image.")
 		}
-		return getReducedFileBytesImage(img, format)
+		return getReducedFileBytesImage(img, format, len(imageBytes))
 	}
 
 	return imageBytes, nil
 }
 
-func getReducedFileBytesImage(origImg image.Image, format string) ([]byte, error) {
+func getReducedFileBytesImage(origImg image.Image, format string, origByteSize int) ([]byte, error) {
 	bounds := origImg.Bounds()
 	origW := bounds.Dx()
 	origH := bounds.Dy()
 	var buf bytes.Buffer
 
-	scaleFactor := 0.8
+	scaleFactor := 0.9
+	scale := min(scaleFactor, math.Sqrt(4*float64(maxByteSize)/float64(origByteSize)))
 	minDimension := 10
-	for scale := scaleFactor; ; scale *= scaleFactor {
+	for ; ; scale *= scaleFactor {
 		width := int(float64(origW) * scale)
 		height := int(float64(origH) * scale)
 		if width <= minDimension || height <= minDimension {
