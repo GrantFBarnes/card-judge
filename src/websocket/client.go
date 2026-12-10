@@ -39,8 +39,6 @@ var (
 	space   = []byte{' '}
 )
 
-var lobbyHubs = make(map[uuid.UUID]*Hub)
-
 // Client is a middleman between the websocket connection and the hub.
 type Client struct {
 	user database.User
@@ -65,7 +63,7 @@ type Client struct {
 // reads from this goroutine.
 func (c *Client) readPump() {
 	defer func() {
-		c.hub.unregister <- c
+		c.hub.unregisterClient(c)
 		c.cancel()
 		c.conn.CloseNow()
 	}()
@@ -83,7 +81,7 @@ func (c *Client) readPump() {
 			message = []byte(string(runes[:maxChatLength]))
 		}
 		message = []byte("<green>" + html.EscapeString(c.user.Name) + "</>: " + html.EscapeString(string(message)))
-		c.hub.broadcast <- message
+		LobbyBroadcast(c.hub.lobbyId, string(message))
 	}
 }
 
@@ -174,13 +172,6 @@ func ServeWs(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if _, ok := lobbyHubs[lobbyId]; !ok {
-		newHub := newHub(lobbyId)
-		go newHub.run()
-		lobbyHubs[lobbyId] = newHub
-	}
-	hub := lobbyHubs[lobbyId]
-
 	conn, err := websocket.Accept(w, r, nil)
 	if err != nil {
 		log.Println(err)
@@ -190,14 +181,13 @@ func ServeWs(w http.ResponseWriter, r *http.Request) {
 	// Not derived from r.Context(), which is cancelled once this handler returns.
 	ctx, cancel := context.WithCancel(context.Background())
 	client := &Client{
-		hub:    hub,
 		conn:   conn,
 		ctx:    ctx,
 		cancel: cancel,
 		send:   make(chan []byte, 256),
 		user:   user,
 	}
-	client.hub.register <- client
+	registerClient(lobbyId, client)
 
 	// Allow collection of memory referenced by the caller by doing all work in
 	// new goroutines.
