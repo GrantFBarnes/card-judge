@@ -66,6 +66,24 @@ function removeClassFromTarget(className, targetElement) {
     }
 }
 
+function toggleLoading() {
+    let overlayElement = document.getElementById("overlay");
+    let loadingWheelElement = document.getElementById("loading-wheel");
+
+    if (overlayElement || loadingWheelElement) {
+        overlayElement.remove();
+        loadingWheelElement.remove();
+    } else {
+        overlayElement = document.createElement("div");
+        overlayElement.id = "overlay";
+        document.body.appendChild(overlayElement);
+
+        loadingWheelElement = document.createElement("div");
+        loadingWheelElement.id = "loading-wheel";
+        document.body.appendChild(loadingWheelElement);
+    }
+}
+
 function toggleTopBarMenu() {
     const topBarMenu = document.getElementById("top-bar-menu");
     if (topBarMenu.style.display === "block") {
