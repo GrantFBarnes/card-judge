@@ -1,6 +1,8 @@
 package apiCard
 
 import (
+	"errors"
+	"fmt"
 	"html/template"
 	"net/http"
 	"regexp"
@@ -260,8 +262,16 @@ func SetImage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = r.ParseMultipartForm(32 << 20) // 32 MB max memory
+	maxByteSizeRequest := int64(helper.MaxByteSizeUpload + 1_000_000)
+	r.Body = http.MaxBytesReader(w, r.Body, maxByteSizeRequest)
+	err = r.ParseMultipartForm(helper.MaxByteSizeUpload)
 	if err != nil {
+		var maxBytesErr *http.MaxBytesError
+		if errors.As(err, &maxBytesErr) {
+			w.WriteHeader(http.StatusRequestEntityTooLarge)
+			_, _ = w.Write([]byte(fmt.Sprintf("Image cannot be larger than %d MB.", helper.MaxByteSizeUpload/1_000_000)))
+			return
+		}
 		w.WriteHeader(http.StatusBadRequest)
 		_, _ = w.Write([]byte("Failed to parse form."))
 		return

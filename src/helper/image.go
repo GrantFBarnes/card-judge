@@ -16,7 +16,9 @@ import (
 	_ "golang.org/x/image/webp"
 )
 
-const maxByteSize = 65_000
+const MaxByteSizeUpload = 32_000_000 // 32 MB
+const maxByteSizeDB = 65_000 // 65 KB
+const maxPixels = 12_500_000
 
 func GetImageFileBytes(file multipart.File) ([]byte, error) {
 	imageBytes, err := io.ReadAll(file)
@@ -24,14 +26,18 @@ func GetImageFileBytes(file multipart.File) ([]byte, error) {
 		return nil, errors.New("Failed to read image bytes.")
 	}
 
-	if len(imageBytes) > maxByteSize {
-		_, format, err := image.DecodeConfig(bytes.NewReader(imageBytes))
+	if len(imageBytes) > maxByteSizeDB {
+		config, format, err := image.DecodeConfig(bytes.NewReader(imageBytes))
 		if err != nil {
 			return nil, errors.New("Failed to decode image config.")
 		}
 
 		if format == "gif" {
-			return nil, fmt.Errorf("GIF cannot be larger than %d KB.", maxByteSize/1000)
+			return nil, fmt.Errorf("GIF cannot be larger than %d KB.", maxByteSizeDB/1000)
+		}
+
+		if config.Width <= 0 || config.Height <= 0 || config.Width*config.Height > maxPixels {
+			return nil, fmt.Errorf("Image cannot be larger than %d megapixels.", maxPixels/1_000_000)
 		}
 
 		img, _, err := image.Decode(bytes.NewReader(imageBytes))
@@ -51,7 +57,7 @@ func getReducedFileBytesImage(origImg image.Image, format string, origByteSize i
 	var buf bytes.Buffer
 
 	scaleFactor := 0.9
-	scale := min(scaleFactor, math.Sqrt(4*float64(maxByteSize)/float64(origByteSize)))
+	scale := min(scaleFactor, math.Sqrt(4*float64(maxByteSizeDB)/float64(origByteSize)))
 	minDimension := 10
 	for ; ; scale *= scaleFactor {
 		width := int(float64(origW) * scale)
@@ -67,7 +73,7 @@ func getReducedFileBytesImage(origImg image.Image, format string, origByteSize i
 		if err := encodeByFormat(&buf, newImg, format); err != nil {
 			return nil, errors.New("Failed to encode reduced image.")
 		}
-		if buf.Len() <= maxByteSize {
+		if buf.Len() <= maxByteSizeDB {
 			return buf.Bytes(), nil
 		}
 	}
