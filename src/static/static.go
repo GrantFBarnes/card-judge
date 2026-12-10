@@ -42,6 +42,7 @@ var SQLFiles = []string{
 	"sql/tables/AUDIT_USER.sql",
 
 	// indexes
+	"sql/indexes/LOGIN_ATTEMPT.sql",
 	"sql/indexes/LOG_CREDITS_SPENT.sql",
 	"sql/indexes/LOG_DISCARD.sql",
 	"sql/indexes/LOG_SKIP.sql",
