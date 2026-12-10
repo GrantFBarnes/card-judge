@@ -2,7 +2,6 @@ package apiCard
 
 import (
 	"html/template"
-	"io"
 	"net/http"
 	"regexp"
 	"strings"
@@ -10,6 +9,7 @@ import (
 
 	"github.com/grantfbarnes/card-judge/api"
 	"github.com/grantfbarnes/card-judge/database"
+	"github.com/grantfbarnes/card-judge/helper"
 	"github.com/grantfbarnes/card-judge/static"
 )
 
@@ -304,16 +304,10 @@ func SetImage(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		defer imageFile.Close()
 
-		imageBytes, err = io.ReadAll(imageFile)
+		imageBytes, err = helper.GetImageFileBytes(imageFile)
 		if err != nil {
 			w.WriteHeader(http.StatusBadRequest)
-			_, _ = w.Write([]byte("Failed to get image bytes."))
-			return
-		}
-
-		if len(imageBytes) > 65000 {
-			w.WriteHeader(http.StatusBadRequest)
-			_, _ = w.Write([]byte("Image cannot be over 65 KB in size"))
+			_, _ = w.Write([]byte(err.Error()))
 			return
 		}
 	}
