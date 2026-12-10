@@ -262,14 +262,13 @@ func SetImage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	maxByteSizeRequest := int64(helper.MaxByteSizeUpload + 1_000_000)
-	r.Body = http.MaxBytesReader(w, r.Body, maxByteSizeRequest)
+	r.Body = http.MaxBytesReader(w, r.Body, helper.MaxByteSizeUpload)
 	err = r.ParseMultipartForm(helper.MaxByteSizeUpload)
 	if err != nil {
 		var maxBytesErr *http.MaxBytesError
 		if errors.As(err, &maxBytesErr) {
 			w.WriteHeader(http.StatusRequestEntityTooLarge)
-			_, _ = w.Write([]byte(fmt.Sprintf("Image cannot be larger than %d MB.", helper.MaxByteSizeUpload/1_000_000)))
+			_, _ = fmt.Fprintf(w, "Image cannot be larger than %.2f MB.", helper.MaxByteSizeUpload/1_000_000.0)
 			return
 		}
 		w.WriteHeader(http.StatusBadRequest)

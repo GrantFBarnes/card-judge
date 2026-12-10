@@ -17,7 +17,7 @@ import (
 )
 
 const MaxByteSizeUpload = 32_000_000 // 32 MB
-const maxByteSizeDB = 65_000 // 65 KB
+const maxByteSizeDB = 65_000         // 65 KB
 const maxPixels = 12_500_000
 
 func GetImageFileBytes(file multipart.File) ([]byte, error) {
@@ -33,11 +33,11 @@ func GetImageFileBytes(file multipart.File) ([]byte, error) {
 		}
 
 		if format == "gif" {
-			return nil, fmt.Errorf("GIF cannot be larger than %d KB.", maxByteSizeDB/1000)
+			return nil, fmt.Errorf("GIF cannot be larger than %.2f KB.", maxByteSizeDB/1000.0)
 		}
 
 		if config.Width <= 0 || config.Height <= 0 || config.Width*config.Height > maxPixels {
-			return nil, fmt.Errorf("Image cannot be larger than %d megapixels.", maxPixels/1_000_000)
+			return nil, fmt.Errorf("Image cannot be larger than %.2f megapixels.", maxPixels/1_000_000.0)
 		}
 
 		img, _, err := image.Decode(bytes.NewReader(imageBytes))
