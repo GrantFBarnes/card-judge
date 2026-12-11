@@ -1,8 +1,14 @@
+let loadingTimeout;
+
 document.addEventListener("htmx:beforeRequest", () => {
-    document.getElementById("loading-dialog").showModal();
+    clearTimeout(loadingTimeout);
+    loadingTimeout = setTimeout(() => {
+        document.getElementById("loading-dialog").showModal();
+    }, 200);
 });
 
 document.addEventListener("htmx:afterRequest", () => {
+    clearTimeout(loadingTimeout);
     document.getElementById("loading-dialog").close();
 });
 
