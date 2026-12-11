@@ -289,10 +289,6 @@ body {
     background: var(--color-bg);
 }
 
-#overlay {
-    background-color: rgba(0, 0, 0, 0.5);
-}
-
 #loading-wheel {
     border-color: var(--color-bg);
     border-top-color: var(--color-text);

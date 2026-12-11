@@ -1,3 +1,11 @@
+document.addEventListener("htmx:beforeRequest", () => {
+    document.getElementById("loading-dialog").showModal();
+});
+
+document.addEventListener("htmx:afterRequest", () => {
+    document.getElementById("loading-dialog").close();
+});
+
 document.addEventListener("htmx:beforeOnLoad", function (event) {
     // always swap htmx response even if event.detail.xhr.status != 200
     event.detail.shouldSwap = true;
@@ -63,24 +71,6 @@ function addClassToTarget(className, targetElement) {
 function removeClassFromTarget(className, targetElement) {
     if (targetElement.classList.contains(className)) {
         targetElement.classList.remove(className);
-    }
-}
-
-function toggleLoading() {
-    let overlayElement = document.getElementById("overlay");
-    let loadingWheelElement = document.getElementById("loading-wheel");
-
-    if (overlayElement || loadingWheelElement) {
-        overlayElement.remove();
-        loadingWheelElement.remove();
-    } else {
-        overlayElement = document.createElement("div");
-        overlayElement.id = "overlay";
-        document.body.appendChild(overlayElement);
-
-        loadingWheelElement = document.createElement("div");
-        loadingWheelElement.id = "loading-wheel";
-        document.body.appendChild(loadingWheelElement);
     }
 }
 
