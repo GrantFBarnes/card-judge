@@ -1,6 +1,6 @@
 # Card Judge
 
-Version: 1.33.1
+Version: 1.34.0
 
 Card Judge is an open source online multiplayer party game.
 
