@@ -1,6 +1,7 @@
 package apiPages
 
 import (
+	"database/sql"
 	"fmt"
 	"html/template"
 	"net/http"
@@ -27,7 +28,20 @@ func Home(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_ = tmpl.ExecuteTemplate(w, "base", basePageData)
+	type data struct {
+		api.BasePageData
+		BackupLastGameDate sql.NullTime
+	}
+
+	homeData := data{
+		BasePageData: basePageData,
+	}
+
+	if basePageData.LoggedIn {
+		homeData.BackupLastGameDate, _ = database.GetBackupLastGameDate()
+	}
+
+	_ = tmpl.ExecuteTemplate(w, "base", homeData)
 }
 
 func About(w http.ResponseWriter, r *http.Request) {
