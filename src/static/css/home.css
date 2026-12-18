@@ -14,3 +14,11 @@ button {
     padding: 20px;
     margin-top: 20px;
 }
+
+#backup-last-game-date {
+    position: fixed;
+    right: 10px;
+    bottom: 8px;
+    font-size: 0.75em;
+    opacity: 0.5;
+}
