@@ -37,7 +37,7 @@ func Home(w http.ResponseWriter, r *http.Request) {
 		BasePageData: basePageData,
 	}
 
-	if basePageData.LoggedIn {
+	if basePageData.User.IsAdmin {
 		homeData.BackupLastGameDate, _ = database.GetBackupLastGameDate()
 	}
 
